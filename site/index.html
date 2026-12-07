@@ -33,6 +33,32 @@
 .wildspecimen{display:block;width:47px;height:38px;object-fit:contain;float:right;margin:0 0 3px 7px;image-rendering:auto}
 
 .leafgrid .boundleaf{overflow:hidden}.boundleaf .leaffront{display:block;width:100%;height:61px;object-fit:cover;object-position:center;filter:saturate(.91);opacity:.98;border-bottom:1px solid #c3bba1;margin:0 0 9px}.boundleaf .engravedseal{top:73px}.boundleaf .eyebrow{padding-right:27px}
+/* Island-first shell: keep instruments off the map until requested. */
+.mast,.statusbar,#realm,#clock,#prayer,#dock,#compass,#zoom,#miniframe,
+body:not(.scenic) #scenectl,#softcard,.map-corner,
+.titleview #maptags,#covertitle .coverline,#covertitle .covernav,
+#covertitle .coverkicker,#covertitle .typestar,#covertitle .hero-divider,
+#covertitle .covertext>p,#covertitle .cover-meta,#covertitle .quietbutton,
+#covertitle .plateactions,#covertitle .coverfoot{display:none!important}
+#covertitle .covertext{position:absolute;inset:auto auto max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));width:auto;max-width:calc(100% - 48px);transform:none;text-shadow:0 2px 8px #132d25}
+#covertitle .covertext h2{font-size:clamp(25px,4vw,45px);margin:0 0 8px;line-height:1.03;letter-spacing:-.025em}
+#covertitle .covertext h2 br{display:none}
+#covertitle .covertext h2 em:before{content:' '}
+#covertitle .coveractions{margin:0;gap:0}
+#covertitle .goldbutton{min-height:44px;padding:8px 13px;text-shadow:none}
+#island-menu-toggle{position:absolute;z-index:9;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #aab597;border-radius:5px;background:#263f35;color:#fff4d5;font:600 13px system-ui,sans-serif;box-shadow:0 1px 7px #132d2566}
+#island-menu-toggle:focus-visible,.island-menu button:focus-visible{outline:3px solid #db9e38;outline-offset:2px}
+#island-menu-toggle[data-request]::after{content:'';width:6px;height:6px;border-radius:50%;background:#e8c875}
+.scenic #island-menu-toggle{display:none}
+#modal:has(.island-menu){width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px)}
+.island-menu{padding:2px 0 12px}
+.island-menu h3{font:600 16px Georgia,serif;margin:14px 0 6px;color:#334b3b}
+.island-menu p{font:13px/1.45 system-ui,sans-serif;margin:3px 0 8px;color:#354d3e}
+.island-menu .island-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.island-menu .island-actions button{min-height:44px;text-align:left;padding:6px 9px;border:1px solid #a5aa8e;border-radius:3px;background:#eee9d5;color:#263f35;font:600 13px/1.2 system-ui,sans-serif}
+.island-menu .island-actions button:hover{background:#dde4c7}
+.island-menu details{margin-top:12px;border-top:1px solid #a5aa8e;padding-top:5px}
+.island-menu summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 2px;font:600 14px system-ui,sans-serif}
 </style></head><body><div id="game">
 <header class="mast"><div class="brand"><span id="sunmark"></span><div><h1>LITTLE GODS</h1><div class="brand-sub">A POCKET CIVILIZATION</div></div></div><div id="resources" aria-label="Island resources"></div><div class="head-tools"><button data-a="guide" id="guidebtn" title="Field guide (?)" aria-label="Open field guide"></button><button data-a="sound" id="soundbtn" title="Enable sound" aria-label="Enable sound"></button><button data-a="settings" id="settingsbtn" title="World settings" aria-label="World settings"></button></div></header>
 <main id="sea"><canvas id="map" tabindex="0" aria-label="The Living Isles isometric archipelago. Drag to pan and scroll to zoom. Use the field guide for keyboard controls."></canvas><div class="vignette"></div>
@@ -866,4 +892,52 @@ function hush(){if(!audio||!master)return;master.gain.cancelScheduledValues(audi
 function chime(k){if(!audioOn())return;let rit=ritual[k],p=rit?fx.findLast(q=>q.id===k):null,pan=spatial(p);const ptn={tap:[520],build:[178,268,355],magic:[330,492,659],answer:[392,494,588,784],ascend:[262,330,392,523,659,784],save:[392,523],discovery:[330,494,740,988],rain:[880,740,659,523],heal:[392,494,587,784],fertile:[293,369,440,585],inspire:[554,831,988],ward:[196,294,392],abundant:[330,415,494,660,831],drought:[207,185,155],bolt:[96,72,46],storm:[82,64,47],verdant:[330,392,523,587],flame:[196,247,370,494],wind:[440,554,659],shape:[131,196,263],star:[659,988,1318],dream:[330,494,622],river:[587,659,523,440],manifest:[146.8,220,293.7,369.9,440,587.3]},notes=ptn[k]||[349,523];let rough=['storm','bolt','shape','build'].includes(k),slow=['manifest','dream','ward','heal'].includes(k);notes.forEach((v,i)=>note(v,k==='tap'?.13:rough?.34:slow?1.44:k==='rain'?.31:.71,rough?'triangle':'sine',slow?.098:.115,fxBus,i*(rough?.062:slow?.135:.093),pan,k==='wind'?v*1.12:k==='bolt'?v*.6:null,slow?.084:.014));if(k==='rain'||k==='river')for(let i=0;i<3;i++)note(1190-i*131,.095,'sine',.042,fxBus,.42+i*.113,pan+(i-1)*.09,940-i*143)}
 function soundscape(dt){if(!sound||silent||document.hidden||!audioOn())return;let env=environment(viewR,runningTime,false),night=env.n>.48,gather=S.gather?.r===viewR,wonder=localB(viewR).some(b=>BD[b.type].wonder&&active(b)&&!b.project),calmMix=plateMem.quiet?.52:1;nextNote-=dt;nextAtmos-=dt;if(airFilter)airFilter.frequency.value=env.rain?1760:viewR===3?1220:night?480:760;ambBus.gain.value=S.options.ambient*(viewR===3?.94:.59)*(env.rain?1.55:1)*calmMix;if(nextNote<=0){let [wave,harm,d,v]=orchestras[viewR],root=[196,174.61,164.81,220,246.94][viewR],i=noteI%32,k=hymn[i],beat=(gather?.375:night?.82:.64)*lengths[i%8];if(k!==null){let f=root*2**((k+(night?-5:0))/12);note(f,d*(gather?.82:night?1.23:1),wave,.18*calmMix,musicBus,0,-.09,null,viewR===1?.13:.019);if(i%3===0||viewR===4)note(f*(viewR===2?2.39:2),d*.58,harm,v*.26*calmMix,musicBus,.017,.12);if(wonder&&i%8===3)note(f*1.5,1.36,'sine',.058,musicBus,.19,.22);if(gather&&i%2===0)note(root*.51,.14,'triangle',.112,musicBus,.22,-.24,root*.42)}if(i%8===0||i%8===5&&!night){let bass=root*(i<16?.5:.375);note(bass,night?2.6:1.7,'sine',.095*calmMix,musicBus,0,-.22,null,.11);if(viewR===3)note(bass*1.5,.43,'triangle',.061,musicBus,.22,.2)}nextNote=Math.max(.19,beat);noteI++}if(nextAtmos<=0&&!plateMem.quiet){let L=layers[viewR],worker=localPeople(viewR).find(p=>p.act==='working'&&byB.has(p.jobId));if(worker&&noteI%3!==0){let metal=['mine','forge','quarry','foundry'].includes(byB.get(worker.jobId).type);note(metal?726:171,.105,metal?'sine':'triangle',.1,ambBus,.02,spatial(worker),metal?655:118);note(metal?1088:295,.08,'sine',.046,ambBus,.093,spatial(worker))}else if(env.rain){note(1760,.07,'sine',.075,ambBus,.03,-.46,1060);note(1350,.08,'sine',.06,ambBus,.18,.47,975)}else if(!night&&S.regEco[viewR]>35){note(1320,.117,'sine',.045,ambBus,.03,.4,1590);note(1650,.15,'sine',.039,ambBus,.19,.4,1380)}nextAtmos=1.7+hash(noteI,viewR)*1.9}}
 
-boot();</script></body></html>
+// Presentation only: route through the game's existing actions and save format.
+function installIslandMenu(){
+ const sea=el('sea'), modal=el('modal');
+ sea.insertAdjacentHTML('beforeend','<button id="island-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="modal">Menu</button>');
+ const toggle=el('island-menu-toggle');
+ const actions=(rows)=>'<div class="island-actions">'+rows.map(([label,action,tool])=>
+    '<button type="button" data-island-action="'+action+'"'+(tool?' data-tool="'+tool+'"':'')+'>'+label+'</button>'
+ ).join('')+'</div>';
+ function openMenu(){
+  const titleItems=[['New world','newworld'],['Restore a world','import']];
+  const worldItems=[['Build','tool','build'],['Miracles','tool','miracles'],['Divine Hand','tool','hand'],['Observe','tool','observe'],
+   ['Islanders','tool','people'],['Atlas','tool','atlas'],['Chronicle','tool','journal'],['Objectives','objectives']];
+  let body='<div class="island-menu">';
+  if(started){
+   if(S.prayer)body+='<h3>'+asText(S.prayer.title)+'</h3><p>'+asText(S.prayer.text)+'</p>'+actions([['Hear prayer','hear']]);
+   body+='<h3>Island tools</h3>'+actions(worldItems);
+   body+='<details><summary>Island status &amp; view</summary><p>'+asText(R[viewR].name)+' · '+residents().length+' islanders · '+asText(seasons[season()])+' · Year '+year()+'</p>';
+   body+='<p>'+RES.map(k=>asText(k[0].toUpperCase()+k.slice(1))+' '+Math.floor(S.res[k]).toLocaleString('en-US')).join(' · ')+'</p>';
+   body+=actions([[paused?'Resume time':'Pause time','pause'],['Speed: '+speed+'×','speed'],['Zoom in','zoomin'],['Zoom out','zoomout'],
+    ['Fit island','fit'],['Map overlays','overlays'],['Scenic view','photo'],['Observer’s desk','lens']])+'</details>';
+  }else body+=actions(titleItems.concat([['Previous shore','prevplate'],['Next shore','nextplate']]));
+  body+='<h3>Game</h3>'+actions([['Settings','settings'],['Field guide','guide'],[sound?'Turn sound off':'Turn sound on','sound']])+'</div>';
+  modal.classList.remove('folio');
+  modalFrame('island-menu','Little Gods','',body,true);
+  toggle.setAttribute('aria-expanded','true');
+ }
+ toggle.addEventListener('click',openMenu);
+ modal.addEventListener('click',e=>{
+  const choice=e.target.closest('button[data-island-action]');
+  if(!choice||dialog!=='island-menu')return;
+  const action=choice.dataset.islandAction;
+  closeModal();
+  if(action==='objectives')openBook('Objectives');
+  else onAction(action,choice);
+  if(!dialog&&panel){el('drawer').querySelector('button:not([disabled]),input')?.focus({preventScroll:true});}
+ });
+ function refresh(){
+  toggle.setAttribute('aria-expanded',String(dialog==='island-menu'));
+  const petition=!!(started&&S.prayer);
+  toggle.toggleAttribute('data-request',petition);
+  toggle.setAttribute('aria-label',petition?'Menu, prayer waiting':'Menu');
+ }
+ new MutationObserver(refresh).observe(modal,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(refresh).observe(el('prayer'),{childList:true,attributes:true,attributeFilter:['hidden']});
+ refresh();
+}
+
+boot();
+installIslandMenu();</script></body></html>
